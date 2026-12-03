@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx'
 const norm = v => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
-// P = был, A = не был, B = пусто, N = особая пометка (не учитывается)
+// P = был, A = не был, B = пусто (тоже пропуск), N = особая пометка вроде «2 смена» (в расчёт не берётся)
 export function classify(v) {
   if (v instanceof Date) return 'N'
   const s = norm(v)
@@ -29,10 +29,10 @@ export function parseWorkbook(wb) {
     const toISO = c => (c instanceof Date ? c : new Date(Math.round((c - 25569) * 864e5))).toISOString().slice(0, 10)
     const students = body.map(r => {
       let held = 0, att = 0, blank = 0, na = 0
-      for (const d of dates) { const k = classify(r[d.i]); if (k === 'P') { held++; att++ } else if (k === 'A') held++; else if (k === 'B') blank++; else na++ }
+      for (const d of dates) { const k = classify(r[d.i]); if (k === 'P') { held++; att++ } else if (k === 'A' || k === 'B') { held++; if (k === 'B') blank++ } else na++ }
       return { id: name + '|' + String(r[iName]).trim(), name: String(r[iName]).trim().replace(/\s+/g, ' '), course: iCourse >= 0 ? String(r[iCourse] ?? '').trim() : '', held, att, blank, na, l1: 0, l2: 0, ach: '', dif: '', rec: '' }
     })
-    groups.push({ name, teacher: '', dates: dates.map(d => toISO(d.i === undefined ? d.c : d.c)), students })
+    groups.push({ name, teacher: '', dates: dates.map(d => toISO(d.c)), students })
   }
   return groups
 }

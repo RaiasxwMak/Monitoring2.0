@@ -85,10 +85,10 @@ export default function App() {
         <label>Педагог <input value={g.teacher} onChange={e => setG({ teacher: e.target.value })} placeholder="И.И. Иванова" /></label>
         <button onClick={() => one(g)}>Скачать Excel этой группы</button>
       </div>
-      <p className="hint">Занятий в группе по таблице: {g.dates.length}. Посещаемость считается автоматически (1 = был, «нет/болеет» = не был). Значок ⚠ — в таблице были пустые клетки или пометки, проверьте и при необходимости поправьте числа вручную.</p>
+      <p className="hint">Занятий в группе по датам в таблице: {g.dates.length}. Посещено = число единиц; «нет», «болеет» и пустая клетка = пропуск. Значок ⚠ — у ученика есть пометка вроде «2 смена» или «начала ходить с…»: эти даты не считаются, проверьте числа.</p>
       <div className="wrap"><table>
         <thead><tr><th className="nm">ФИО ученика</th><th>Проведено</th><th>Посещено</th><th>%</th><th>Уровень в начале</th><th>Уровень в конце</th><th>Изм.</th><th>Динамика</th><th>Успехи</th><th>Трудности</th><th>Рекомендации</th></tr></thead>
-        <tbody>{g.students.map(s => { const d = dynOf(s); const warn = [s.blank && `пустых клеток: ${s.blank}`, s.na && `особых пометок (не учтены): ${s.na}`].filter(Boolean).join('; '); return (
+        <tbody>{g.students.map(s => { const d = dynOf(s); const warn = s.na ? `пометки вроде «2 смена» или «начала ходить с…» (не учтены): ${s.na}` : ''; return (
           <tr key={s.id}>
             <td className="nm">{s.name}{warn && <span className="warn" title={warn}> ⚠</span>}</td>
             <td><input className="n" type="number" min="0" value={s.held} onChange={e => setS(s.id, { held: +e.target.value })} /></td>
